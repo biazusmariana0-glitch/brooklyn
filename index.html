@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="BROOKLYN — o rolê de Trap, Rap e Funk que faltava em Tapejara. Dezembro.">
+<title>BROOKLYN OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Layout: um desktop de PC anos 2000 em tela cheia — papel de parede azul BROOKLYN, ícones à esquerda, janelas arrastáveis, barra de tarefas embaixo. Tema único (escuro) por escolha. */
+:root{
+  color-scheme:dark;
+  --blue:#0003FF; --blue-light:#4447FF; --blue-dark:#0002B8;
+  --black:#181818; --white:#FFFFFF;
+  --n900:#0e0e0e; --n800:#1f1f1f; --n700:#2b2b2b; --n600:#434343; --n400:#8a8a8a; --n200:#d4d4d4;
+  --text-2:rgba(255,255,255,.72); --text-3:rgba(255,255,255,.5);
+  --font-display:'Anton','Arial Narrow',Impact,sans-serif;
+  --font-body:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --bevel-out:inset -2px -2px 0 rgba(0,0,0,.55), inset 2px 2px 0 rgba(255,255,255,.28);
+  --bevel-in:inset 2px 2px 0 rgba(0,0,0,.55), inset -2px -2px 0 rgba(255,255,255,.18);
+  --task-h:44px;
+}
+html,body{height:100%}
+body{background:var(--blue);color:var(--white);font-family:var(--font-body);overflow:hidden;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px dashed var(--white);outline-offset:2px}
+
+/* ---------- desktop ---------- */
+.desktop{position:fixed;inset:0 0 calc(var(--task-h) + env(safe-area-inset-bottom,0px)) 0;overflow:hidden;
+  padding-block:calc(16px + env(safe-area-inset-top,0px)) 16px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wall{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wall .sym{position:absolute;left:50%;top:46%;width:min(78vw,980px);transform:translate(-42%,-50%) rotate(-4deg);opacity:.9}
+.wall .scan{position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px)}
+.wall .stamp{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:16px;text-align:right;font-size:12px;letter-spacing:.04em;color:rgba(255,255,255,.75)}
+.wall .stamp img{display:block;width:180px;margin:0 0 6px auto}
+
+.icons{position:relative;z-index:1;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,96px);grid-auto-columns:92px;gap:4px 8px;height:100%;align-content:start;width:max-content}
+.icon{all:unset;display:flex;flex-direction:column;align-items:center;gap:6px;width:92px;padding:6px 2px;cursor:default;text-align:center;-webkit-tap-highlight-color:transparent}
+.icon svg{width:44px;height:44px;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6))}
+.icon span{font-size:12px;line-height:1.25;padding:1px 4px;text-shadow:1px 1px 0 #000;word-break:break-word}
+.icon.sel span{background:var(--black);text-shadow:none;outline:1px dotted var(--white)}
+.icon.sel svg{filter:drop-shadow(2px 2px 0 rgba(0,0,0,.6)) brightness(.8)}
+.icon:focus-visible span{outline:2px dashed var(--white)}
+
+/* ---------- janelas ---------- */
+.win{position:absolute;z-index:10;display:flex;flex-direction:column;background:var(--n800);border:2px solid var(--white);
+  box-shadow:6px 6px 0 var(--n900);min-width:280px;max-width:calc(100vw - 24px);max-height:calc(100% - 24px)}
+.win.active{box-shadow:8px 8px 0 var(--n900)}
+.win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;max-height:none;box-shadow:none}
+.tb{display:flex;align-items:center;gap:8px;padding:4px 4px 4px 8px;background:var(--n700);color:var(--text-3);user-select:none;touch-action:none;cursor:grab}
+.win.active .tb{background:var(--white);color:var(--black)}
+.tb .ttl{flex:1;min-width:0;font-family:var(--font-display);font-size:16px;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb svg{width:18px;height:18px;flex:none}
+.ctl{display:flex;gap:3px}
+.ctl button{width:24px;height:22px;display:grid;place-items:center;border:0;background:var(--n200);color:var(--black);box-shadow:var(--bevel-out);font-weight:700;font-size:13px;line-height:1;padding:0;cursor:pointer}
+.ctl button:active{box-shadow:var(--bevel-in)}
+.ctl .x:hover{background:var(--blue);color:var(--white)}
+.menubar{display:flex;gap:14px;padding:4px 10px;font-size:12px;color:var(--text-2);border-bottom:2px solid var(--n600)}
+.menubar u{text-decoration-thickness:1px}
+.wbody{flex:1;min-height:0;overflow:auto;padding:20px}
+.status{display:flex;gap:4px;padding:3px;font-size:11px;color:var(--text-2);border-top:2px solid var(--n600)}
+.status span{padding:2px 8px;box-shadow:var(--bevel-in)}
+.status span:first-child{flex:1}
+
+/* ---------- elementos da marca ---------- */
+.display{font-family:var(--font-display);text-transform:uppercase;line-height:.92;letter-spacing:.005em;margin:0;text-wrap:balance}
+.d1{font-size:clamp(40px,6.4vw,76px)}
+.d3{font-size:clamp(26px,3vw,36px)}
+.lead{font-size:17px;line-height:1.5;color:var(--text-2);margin:14px 0 0;max-width:52ch}
+.small{font-size:13px;color:var(--text-3);line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 12px;border:2px solid var(--white);border-radius:999px}
+.tag.on{background:var(--blue);border-color:var(--blue)}
+.badge{display:inline-block;font-family:var(--font-display);font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;background:var(--blue)}
+.badge.ok{background:var(--white);color:var(--black)}
+.badge.out{background:transparent;border:2px solid var(--n400);color:var(--n400);padding:1px 6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;padding:12px 20px;font-family:var(--font-display);font-size:17px;letter-spacing:.03em;text-transform:uppercase;text-decoration:none;cursor:pointer;
+  background:var(--blue);color:var(--white);box-shadow:var(--bevel-out);transition:background 120ms cubic-bezier(.4,0,.2,1)}
+.btn:hover{background:var(--blue-light)}
+.btn:active{background:var(--blue-dark);box-shadow:var(--bevel-in)}
+.btn.sec{background:var(--n200);color:var(--black)}
+.btn.sec:hover{background:var(--white)}
+.btn.sm{padding:8px 14px;font-size:14px}
+.btn[disabled]{background:var(--n700);color:var(--n400);cursor:not-allowed;box-shadow:var(--bevel-in)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+/* bem-vindo */
+.hero{display:grid;gap:20px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--text-2)}
+.hero .meta b{color:var(--white)}
+
+/* fundadores: pasta de fotos em miniaturas */
+.founders{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.founder{margin:0;display:grid;gap:10px}
+.founder .ph{aspect-ratio:4/5;max-width:100%;border:2px solid var(--white);background:var(--n900);overflow:hidden;box-shadow:6px 6px 0 var(--blue)}
+.founder .ph img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+.founder .ph.wait{display:grid;place-items:center;box-shadow:6px 6px 0 var(--n600);border-style:dashed;border-color:var(--n400);text-align:center;padding:16px}
+.founder .ph.wait span{font-size:12px;color:var(--text-3);line-height:1.5}
+.founder .ph.wait .prog{width:100%;margin-top:10px}
+.founder .ph.wait .prog i{width:38%;animation:load 2.4s steps(8) infinite}
+@keyframes load{from{width:8%}to{width:92%}}
+.founder figcaption{display:grid;gap:2px}
+.founder .fn{font-size:12px;color:var(--text-3)}
+.founder .nm{font-family:var(--font-display);font-size:24px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+
+/* grupo de espera: mensageiro anos 2000 */
+.chat{display:grid;gap:14px}
+.contact{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--n900);border:2px solid var(--n600)}
+.contact img{width:44px;height:44px;object-fit:contain;background:var(--blue);padding:6px;flex:none}
+.contact b{display:block;font-family:var(--font-display);font-size:18px;font-weight:400;letter-spacing:.02em;text-transform:uppercase}
+.contact small{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2)}
+.contact small::before{content:"";width:8px;height:8px;background:#38d430;border:1px solid #000}
+.msgs{display:grid;gap:8px;padding:14px;background:var(--white);color:var(--black);border:2px solid var(--n600);box-shadow:var(--bevel-in);font-size:14px;line-height:1.5}
+.msgs p{margin:0}
+.msgs .who{font-weight:700;color:var(--blue)}
+.msgs .sys{font-size:12px;color:#5c5c5c;text-align:center;border-top:1px dashed #b8b8b8;padding-top:8px}
+.chat .btn{width:100%;font-size:19px;padding:14px 20px}
+.msgs .nudge-line{font-weight:700;color:var(--blue);text-align:center;border-bottom:1px dashed #b8b8b8;padding-bottom:8px}
+.msgs .typing{font-size:12px;font-style:italic;color:#5c5c5c}
+.chat-tools{display:flex;gap:6px;flex-wrap:wrap}
+.win.nudge{animation:nudge 650ms linear}
+@keyframes nudge{
+  0%,100%{transform:translate(0,0)} 10%{transform:translate(-10px,4px)} 20%{transform:translate(9px,-5px)} 30%{transform:translate(-8px,-3px)}
+  40%{transform:translate(8px,5px)} 50%{transform:translate(-7px,2px)} 60%{transform:translate(6px,-4px)} 70%{transform:translate(-5px,3px)}
+  80%{transform:translate(4px,-2px)} 90%{transform:translate(-2px,1px)}}
+.linkbox{display:flex;gap:6px}
+.linkbox input{flex:1;min-width:0;font:inherit;font-size:12px;color:var(--white);background:var(--n900);border:0;box-shadow:var(--bevel-in);padding:8px 10px}
+.linkbox button{border:0;background:var(--n200);color:var(--black);box-shadow:var(--bevel-out);padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
+.linkbox button:active{box-shadow:var(--bevel-in)}
+
+/* notepad */
+.note{font-family:var(--font-body);font-size:16px;line-height:1.65;background:var(--white);color:var(--black);padding:18px 22px;margin:-20px;min-height:calc(100% + 40px);white-space:normal}
+.note p{margin:0 0 12px;max-width:58ch}
+.note .big{font-family:var(--font-display);font-size:30px;line-height:1;text-transform:uppercase;margin-bottom:16px}
+.note mark{background:var(--blue);color:var(--white);padding:0 4px}
+
+
+/* lixeira */
+.trash{display:grid;gap:2px;font-size:14px}
+.trash div{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--n900)}
+.trash s{color:var(--text-3)}
+.trash svg{width:20px;height:20px;flex:none}
+
+/* player */
+.player{display:grid;gap:12px}
+.lcd{background:#000;border:2px solid var(--n600);box-shadow:var(--bevel-in);padding:12px;display:grid;gap:10px}
+.lcd .now{font-size:12px;color:var(--text-3);letter-spacing:.04em;text-transform:uppercase}
+.lcd .trk{font-family:var(--font-display);font-size:22px;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.lcd .trk span{display:inline-block;padding-left:100%;animation:marq 12s linear infinite}
+@keyframes marq{to{transform:translateX(-100%)}}
+.eq{display:flex;align-items:flex-end;gap:3px;height:56px}
+.eq i{flex:1;background:var(--blue);height:6%;transition:height 70ms linear}
+.paused .trk span{animation-play-state:paused}
+.lcd .meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text-3);font-variant-numeric:tabular-nums;letter-spacing:.04em;text-transform:uppercase}
+.tray button{all:unset;display:grid;place-items:center;cursor:pointer;padding:2px}
+.tray button:focus-visible{outline:2px dashed var(--white)}
+.tray button[aria-pressed="true"] .wave{display:none}
+.pctl{display:flex;gap:6px}
+.pctl button{flex:1;padding:8px;border:0;background:var(--n200);color:var(--black);box-shadow:var(--bevel-out);cursor:pointer;font-weight:700}
+.pctl button:active{box-shadow:var(--bevel-in)}
+
+/* pasta games */
+.gfolder{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:140px;padding:12px;background:var(--n900);box-shadow:var(--bevel-in)}
+
+/* beat maker */
+.bm{display:grid;gap:12px}
+.bm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bm-bar .btn{min-width:110px}
+.bm-tool{border:0;background:var(--n200);color:var(--black);box-shadow:var(--bevel-out);padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.bm-tool:active{box-shadow:var(--bevel-in)}
+.bm-bpm{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.bm-bpm input{width:110px;accent-color:var(--blue)}
+.bm-bpm output{min-width:56px;color:var(--white);font-weight:700}
+.bm select{font:inherit;font-size:12px;background:var(--n900);color:var(--white);border:0;box-shadow:var(--bevel-in);padding:7px 8px}
+.bm-tabs{display:flex;gap:2px;flex-wrap:wrap;margin-bottom:-12px;position:relative;z-index:1}
+.bm-tabs button{position:relative;border:2px solid var(--n600);border-bottom:0;background:var(--n700);padding:6px 14px;font-family:var(--font-display);font-size:15px;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;color:var(--text-2)}
+.bm-tabs button[aria-selected="true"]{background:var(--n900);color:var(--white);border-color:var(--white);padding-bottom:8px}
+.bm-tabs button.has::after{content:"";position:absolute;top:5px;right:4px;width:6px;height:6px;background:var(--blue)}
+.bm-wrap{border:2px solid var(--white);background:var(--n900);padding:10px;overflow-x:auto}
+.bm-grid{display:grid;grid-template-columns:92px repeat(16,minmax(20px,1fr));gap:3px;min-width:520px}
+.bm-lbl{all:unset;font-size:11px;font-weight:700;color:var(--text-2);display:flex;align-items:center;padding:0 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--n800);box-shadow:var(--bevel-out)}
+.bm-lbl:hover{color:var(--white);background:var(--n700)}
+.bm-lbl:focus-visible{outline:2px dashed var(--white)}
+.bm-cell{border:0;padding:0;aspect-ratio:1;min-height:20px;background:var(--n700);box-shadow:var(--bevel-out);cursor:pointer}
+.bm-cell.q{background:var(--n600)}
+.bm-cell[aria-pressed="true"]{background:var(--blue);box-shadow:inset -2px -2px 0 var(--blue-dark),inset 2px 2px 0 var(--blue-light)}
+.bm-cell.ph{outline:2px solid var(--white);outline-offset:-1px}
+.bm-cell[aria-pressed="true"].ph{background:var(--white)}
+.bm-steps{display:contents}
+.bm-steps span{font-size:10px;color:var(--text-3);text-align:center;font-variant-numeric:tabular-nums}
+.bm-steps span.ph{color:var(--white);font-weight:700}
+
+/* jogos */
+.game{display:grid;gap:10px}
+.g-hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums;text-transform:uppercase;letter-spacing:.04em}
+.g-hud b{color:var(--white);font-size:14px}
+.g-stage{position:relative;border:2px solid var(--white);background:var(--n900);touch-action:none;overflow:hidden}
+.g-stage canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.g-over{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:12px;text-align:center;padding:16px;background:rgba(14,14,14,.86)}
+.g-over h3{margin:0}
+.g-over p{margin:0;font-size:14px;color:var(--text-2);max-width:34ch;line-height:1.5}
+.g-flash{position:absolute;inset:0;background:var(--white);opacity:0;pointer-events:none}
+.g-flash.on{animation:camflash 260ms ease-out}
+@keyframes camflash{0%{opacity:.95}100%{opacity:0}}
+.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:4px;justify-content:center}
+.dpad button{border:0;background:var(--n200);color:var(--black);box-shadow:var(--bevel-out);font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.dpad button:active{box-shadow:var(--bevel-in)}
+.dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+.flashbtn{width:100%;font-size:24px!important;padding:18px!important;touch-action:manipulation}
+@media (pointer:fine){.dpad{display:none}}
+
+/* redes */
+.socials{display:grid;gap:10px}
+.social{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--n900);border:2px solid var(--n600);text-decoration:none}
+.social:hover{border-color:var(--white);background:var(--blue)}
+.social svg{width:26px;height:26px;flex:none}
+.social b{display:block;font-family:var(--font-display);font-size:18px;font-weight:400;text-transform:uppercase;letter-spacing:.02em}
+.social small{color:var(--text-2);font-size:13px}
+
+/* ---------- caixa de diálogo de instalação ---------- */
+.setup{position:fixed;inset:0;z-index:900;display:grid;place-items:center;background:rgba(14,14,14,.35);padding-inline:16px}
+.setup .win{position:relative;width:min(460px,100%)}
+.setup .wbody{display:grid;gap:14px}
+.setup .msg{display:flex;gap:14px;align-items:center;font-size:14px;line-height:1.45}
+.setup .msg img{width:64px;flex:none}
+.prog{height:22px;border:2px solid var(--n600);box-shadow:var(--bevel-in);padding:3px;background:var(--n900)}
+.prog i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--blue) 0 12px,transparent 12px 15px);transition:width 280ms linear}
+.setup .step{font-size:13px;color:var(--text-2);min-height:1.4em}
+.setup .copy{font-size:11px;color:var(--text-3);line-height:1.4;border-top:2px solid var(--n600);padding-top:10px}
+
+/* ---------- barra de tarefas ---------- */
+.taskbar{position:fixed;left:0;right:0;bottom:0;z-index:800;height:calc(var(--task-h) + env(safe-area-inset-bottom,0px));
+  padding:5px max(6px,env(safe-area-inset-right,0px)) calc(5px + env(safe-area-inset-bottom,0px)) max(6px,env(safe-area-inset-left,0px));
+  display:flex;gap:6px;align-items:stretch;background:var(--black);border-top:2px solid var(--white)}
+.start{display:flex;align-items:center;gap:8px;border:0;padding:0 14px 0 10px;background:var(--blue);box-shadow:var(--bevel-out);cursor:pointer;font-family:var(--font-display);font-size:17px;letter-spacing:.04em;text-transform:uppercase}
+.start img{height:16px}
+.start[aria-expanded="true"]{box-shadow:var(--bevel-in);background:var(--blue-dark)}
+.tasks{flex:1;min-width:0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.task{flex:0 1 170px;min-width:44px;display:flex;align-items:center;gap:6px;border:0;padding:0 10px;background:var(--n700);box-shadow:var(--bevel-out);font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--text-2)}
+.task svg{width:16px;height:16px;flex:none}
+.task.on{background:var(--n900);box-shadow:var(--bevel-in);color:var(--white);font-weight:700}
+.tray{display:flex;align-items:center;gap:10px;padding:0 12px;box-shadow:var(--bevel-in);font-size:12px;font-variant-numeric:tabular-nums;color:var(--text-2)}
+.tray .vol{width:14px;height:14px}
+
+/* menu iniciar */
+.startmenu{position:fixed;z-index:850;left:max(6px,env(safe-area-inset-left,0px));bottom:calc(var(--task-h) + env(safe-area-inset-bottom,0px));display:flex;width:min(300px,calc(100vw - 12px));background:var(--n800);border:2px solid var(--white);box-shadow:6px 6px 0 var(--n900)}
+.startmenu .band{width:38px;background:var(--blue);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px}
+.startmenu .band span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--font-display);font-size:26px;letter-spacing:.04em}
+.startmenu ul{list-style:none;margin:0;padding:4px;flex:1}
+.startmenu li button{all:unset;display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;padding:9px 10px;font-size:14px;cursor:pointer}
+.startmenu li button:hover,.startmenu li button:focus-visible{background:var(--blue)}
+.startmenu svg{width:24px;height:24px;flex:none}
+.startmenu hr{border:0;border-top:2px solid var(--n600);margin:4px 6px}
+
+/* desligar */
+.off{position:fixed;inset:0;z-index:1000;background:var(--black);display:grid;place-items:center;text-align:center;padding:24px;cursor:pointer}
+.off .display{font-size:clamp(34px,6vw,72px);color:#ff9a00}
+.off p{color:var(--text-2);margin-top:18px}
+
+/* ---------- telas pequenas ---------- */
+@media (max-width:720px){
+  .icons{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));grid-template-rows:none;grid-auto-rows:auto;width:auto;height:auto}
+  .icon{width:auto}
+  .win{left:8px!important;right:8px;width:auto!important;top:calc(8px + env(safe-area-inset-top,0px))!important;height:auto!important;max-height:calc(100% - 16px - env(safe-area-inset-top,0px));min-width:0;max-width:none}
+  .tb{cursor:default}
+  .ctl .mx{display:none}
+  .task{flex-basis:44px}.task .lbl{display:none}
+  .wall .stamp{display:none}
+  .wall .sym{width:140vw;top:62%}
+}
+@media (prefers-reduced-motion:reduce){
+  .lcd .trk span{animation:none;padding-left:0}
+  .win.nudge{animation:none}
+  .g-flash.on{animation:none}
+  .founder .ph.wait .prog i{animation:none}
+}
+</style>
+</head>
+<body>
+<!-- ícones (SVG reutilizáveis) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-ticket" viewBox="0 0 48 48"><path d="M4 14h40v7a4 4 0 0 0 0 8v7H4v-7a4 4 0 0 0 0-8z" fill="#fff" stroke="#181818" stroke-width="2"/><path d="M30 14v22" stroke="#181818" stroke-width="2" stroke-dasharray="3 3"/><rect x="9" y="20" width="16" height="4" fill="#0003FF"/><rect x="9" y="27" width="11" height="3" fill="#181818"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#181818" stroke="#fff" stroke-width="2"/><path d="M4 20h40v20H4z" fill="#2b2b2b" stroke="#fff" stroke-width="2"/><path d="M14 30l3-6 3 6 3-6" stroke="#0003FF" stroke-width="3" fill="none" transform="translate(4 2)"/></symbol>
+    <symbol id="i-note" viewBox="0 0 48 48"><path d="M10 4h22l8 8v32H10z" fill="#fff" stroke="#181818" stroke-width="2"/><path d="M32 4v8h8" fill="#d4d4d4" stroke="#181818" stroke-width="2"/><path d="M15 19h20M15 25h20M15 31h14M15 37h17" stroke="#181818" stroke-width="2"/><path d="M15 19h9" stroke="#0003FF" stroke-width="3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 48 48"><path d="M6 8h28v20H18l-8 7v-7H6z" fill="#fff" stroke="#181818" stroke-width="2"/><path d="M20 18h22v18h-4v6l-7-6H20z" fill="#0003FF" stroke="#fff" stroke-width="2"/><circle cx="26" cy="27" r="2" fill="#fff"/><circle cx="31" cy="27" r="2" fill="#fff"/><circle cx="36" cy="27" r="2" fill="#fff"/><path d="M11 15h16M11 21h8" stroke="#181818" stroke-width="2"/></symbol>
+    <symbol id="i-games" viewBox="0 0 48 48"><path d="M4 12h15l4 5h21v23H4z" fill="#181818" stroke="#fff" stroke-width="2"/><path d="M4 20h40v20H4z" fill="#0003FF" stroke="#fff" stroke-width="2"/><rect x="13" y="24" width="22" height="12" rx="6" fill="#fff" stroke="#181818" stroke-width="2"/><path d="M19 27v6M16 30h6" stroke="#181818" stroke-width="2"/><circle cx="28" cy="29" r="1.6" fill="#0003FF"/><circle cx="31" cy="32" r="1.6" fill="#0003FF"/></symbol>
+    <symbol id="i-pads" viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" fill="#d4d4d4" stroke="#181818" stroke-width="2"/><rect x="8" y="10" width="32" height="6" fill="#181818"/><path d="M10 13h10" stroke="#0003FF" stroke-width="2"/><g stroke="#181818" stroke-width="1.5"><rect x="8" y="20" width="8" height="8" fill="#0003FF"/><rect x="20" y="20" width="8" height="8" fill="#fff"/><rect x="32" y="20" width="8" height="8" fill="#fff"/><rect x="8" y="31" width="8" height="8" fill="#fff"/><rect x="20" y="31" width="8" height="8" fill="#0003FF"/><rect x="32" y="31" width="8" height="8" fill="#fff"/></g></symbol>
+    <symbol id="i-snake" viewBox="0 0 48 48"><rect x="4" y="4" width="40" height="40" fill="#181818" stroke="#fff" stroke-width="2"/><path d="M10 34h6v-6h6v-6h6v-6h8" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="miter"/><rect x="34" y="13" width="6" height="6" fill="#fff"/><rect x="36" y="15" width="2" height="2" fill="#181818"/><rect x="30" y="30" width="5" height="5" fill="#0003FF"/><rect x="29" y="35" width="7" height="5" fill="#0003FF"/></symbol>
+    <symbol id="i-flash" viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="26" fill="#d4d4d4" stroke="#181818" stroke-width="2"/><rect x="10" y="9" width="12" height="6" fill="#181818"/><circle cx="26" cy="27" r="9" fill="#181818" stroke="#fff" stroke-width="2"/><circle cx="26" cy="27" r="4" fill="#0003FF"/><rect x="35" y="18" width="6" height="4" fill="#fff" stroke="#181818"/><path d="M40 4l-3 6h4l-3 6" stroke="#0003FF" stroke-width="2.5" fill="none"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="34" fill="#2b2b2b" stroke="#fff" stroke-width="2"/><path d="M4 28l12-8 10 10 8-6 10 8" stroke="#8a8a8a" stroke-width="2" fill="none"/><path d="M24 10c-5 0-8 3.5-8 8 0 6 8 14 8 14s8-8 8-14c0-4.5-3-8-8-8z" fill="#0003FF" stroke="#fff" stroke-width="2"/><circle cx="24" cy="18" r="3" fill="#fff"/></symbol>
+    <symbol id="i-cd" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#d4d4d4" stroke="#181818" stroke-width="2"/><path d="M24 5a19 19 0 0 1 19 19H31a7 7 0 0 0-7-7z" fill="#0003FF"/><circle cx="24" cy="24" r="7" fill="#fff" stroke="#181818" stroke-width="2"/><circle cx="24" cy="24" r="2.5" fill="#181818"/></symbol>
+    <symbol id="i-net" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#0003FF" stroke="#fff" stroke-width="2"/><ellipse cx="24" cy="24" rx="8" ry="18" fill="none" stroke="#fff" stroke-width="2"/><path d="M6 24h36M9 15h30M9 33h30" stroke="#fff" stroke-width="2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 48 48"><path d="M12 14h24l-2 28H14z" fill="#d4d4d4" stroke="#181818" stroke-width="2"/><path d="M9 10h30v4H9z" fill="#fff" stroke="#181818" stroke-width="2"/><path d="M19 19v18M24 19v18M29 19v18" stroke="#8a8a8a" stroke-width="2"/><path d="M15 9l6-4 4 3" stroke="#0003FF" stroke-width="3" fill="none"/></symbol>
+    <symbol id="i-pc" viewBox="0 0 48 48"><rect x="6" y="6" width="36" height="26" fill="#d4d4d4" stroke="#181818" stroke-width="2"/><rect x="10" y="10" width="28" height="18" fill="#0003FF"/><path d="M16 22l5-7 4 5 3-3 4 5" stroke="#fff" stroke-width="2" fill="none"/><path d="M18 32h12l2 6H16z" fill="#8a8a8a" stroke="#181818" stroke-width="2"/><rect x="10" y="38" width="28" height="5" fill="#d4d4d4" stroke="#181818" stroke-width="2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="none" stroke="#fff" stroke-width="4"/><path d="M24 6v20" stroke="#181818" stroke-width="10"/><path d="M24 6v18" stroke="#fff" stroke-width="4"/></symbol>
+  </defs>
+</svg>
+
+<main class="desktop" id="desktop">
+  <div class="wall" aria-hidden="true">
+    <img class="sym" src="logo-symbol-black.png" alt="">
+    <div class="scan"></div>
+    <div class="stamp"><img src="logo-wordmark-white.png" alt="">BROOKLYN OS · Edição Tapejara</div>
+  </div>
+
+  <nav class="icons" aria-label="Ícones da área de trabalho">
+    <button class="icon" data-open="bemvindo"><svg><use href="#i-pc"/></svg><span>Meu Rolê</span></button>
+    <button class="icon" data-open="grupo"><svg><use href="#i-chat"/></svg><span>Messenger</span></button>
+    <button class="icon" data-open="fundadores"><svg><use href="#i-folder"/></svg><span>Fundadores</span></button>
+    <button class="icon" data-open="manifesto"><svg><use href="#i-note"/></svg><span>Manifesto.txt</span></button>
+    <button class="icon" data-open="games"><svg><use href="#i-games"/></svg><span>Games</span></button>
+    <button class="icon" data-open="player"><svg><use href="#i-cd"/></svg><span>BROOKLYN Player</span></button>
+    <button class="icon" data-open="redes"><svg><use href="#i-net"/></svg><span>Redes</span></button>
+    <button class="icon" data-open="lixeira"><svg><use href="#i-trash"/></svg><span>Lixeira</span></button>
+  </nav>
+
+  <!-- Bem-vindo -->
+  <section class="win" id="w-bemvindo" data-icon="i-pc" data-title="Meu Rolê" hidden style="left:130px;top:28px;width:min(640px,calc(100vw - 160px))">
+    <div class="wbody">
+      <div class="hero">
+        <div class="tags"><span class="tag on">Trap</span><span class="tag">Rap</span><span class="tag">Funk</span></div>
+        <div>
+          <h1 class="display d1">A cena que faltava em Tapejara</h1>
+          <p class="lead">O rolê de Trap, Rap e Funk que faltava na cidade. Sem precisar pegar estrada pra achar a sua galera.</p>
+        </div>
+        <div class="meta"><span><b>Dezembro</b></span><span>Tapejara, RS</span><span>Mais informações em breve</span></div>
+        <div class="row">
+          <button class="btn" data-open="grupo">Entrar no grupo de espera</button>
+          <button class="btn sec" data-open="fundadores">Quem faz</button>
+        </div>
+      </div>
+    </div>
+    <div class="status"><span>Em dezembro, a pista vai abrir.</span><span>Tapejara, RS</span></div>
+  </section>
+
+  <!-- Grupo de espera -->
+  <section class="win" id="w-grupo" data-icon="i-chat" data-title="BROOKLYN — Conversa" hidden style="width:min(420px,calc(100vw - 40px))">
+    <div class="menubar"><span><u>A</u>rquivo</span><span><u>E</u>ditar</span><span><u>A</u>ções</span><span>A<u>j</u>uda</span></div>
+    <div class="wbody chat">
+      <div class="contact"><img src="logo-symbol-white.png" alt=""><div><b>BROOKLYN</b><small>Online · Trap, Rap &amp; Funk em Tapejara</small></div></div>
+      <div class="msgs" id="msgs" aria-live="polite" aria-label="Mensagens">
+        <p class="nudge-line">BROOKLYN chamou sua atenção!</p>
+        <p data-msg><span class="who">BROOKLYN diz:</span> e aí, tá chegando o rolê de Trap, Rap e Funk que faltava em Tapejara.</p>
+        <p data-msg><span class="who">BROOKLYN diz:</span> data, local e ingresso vão sair primeiro no grupo do WhatsApp.</p>
+        <p data-msg><span class="who">BROOKLYN diz:</span> entra lá e marca quem vai contigo.</p>
+        <p class="sys" data-msg>BROOKLYN te convidou para o grupo de espera.</p>
+        <p class="typing" id="typing" hidden>BROOKLYN está digitando uma mensagem…</p>
+      </div>
+      <a class="btn" href="https://chat.whatsapp.com/CCnj8kfAxw033kWmRj0vZp" target="_blank" rel="noopener noreferrer">Entrar no grupo</a>
+      <div class="linkbox">
+        <input id="grupoLink" readonly value="https://chat.whatsapp.com/CCnj8kfAxw033kWmRj0vZp" aria-label="Link do grupo de espera">
+        <button id="copyLink">Copiar</button>
+      </div>
+      <div class="chat-tools"><button class="bm-tool" id="nudgeBtn">Chamar atenção</button></div>
+    </div>
+    <div class="status"><span id="grupoStatus">Pronto para entrar</span><span>WhatsApp</span></div>
+  </section>
+
+  <!-- Fundadores -->
+  <section class="win" id="w-fundadores" data-icon="i-folder" data-title="C:\BROOKLYN\Fundadores" hidden style="width:min(520px,calc(100vw - 40px))">
+    <div class="menubar"><span><u>A</u>rquivo</span><span><u>E</u>xibir</span><span><u>F</u>avoritos</span></div>
+    <div class="wbody">
+      <div class="founders">
+        <figure class="founder">
+          <div class="ph"><img src="mariana.png" alt="Mariana Biazus, de óculos laranja e blazer preto"></div>
+          <figcaption><span class="fn">mariana.png</span><span class="nm">Mariana Biazus</span></figcaption>
+        </figure>
+        <figure class="founder">
+          <div class="ph"><img src="alex.png" alt="Alex, de óculos escuros e camiseta preta"></div>
+          <figcaption><span class="fn">alex.png</span><span class="nm">Alex</span></figcaption>
+        </figure>
+      </div>
+    </div>
+    <div class="status"><span>2 objetos</span><span>Tapejara, RS</span></div>
+  </section>
+
+  <!-- Manifesto -->
+  <section class="win" id="w-manifesto" data-icon="i-note" data-title="Manifesto.txt — Bloco de Notas" hidden style="width:min(520px,calc(100vw - 40px));height:min(440px,calc(100% - 40px))">
+    <div class="menubar"><span><u>A</u>rquivo</span><span><u>E</u>ditar</span><span><u>F</u>ormatar</span><span>A<u>j</u>uda</span></div>
+    <div class="wbody">
+      <div class="note">
+        <p class="big">A cena que estava faltando em Tapejara.</p>
+        <p>Quem curte Trap, Rap e Funk aqui sempre teve que pegar a estrada pra encontrar um rolê que fosse a sua cara.</p>
+        <p>A BROOKLYN nasce pra mudar isso. Flash, grave, pista cheia e gente que fala a mesma língua.</p>
+        <p><mark>Sempre vai ter um lugar para você, com pessoas como você.</mark></p>
+        <p>Marca quem vai contigo.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Player -->
+  <section class="win" id="w-player" data-icon="i-cd" data-title="BROOKLYN Player" hidden style="width:min(340px,calc(100vw - 40px))">
+    <div class="wbody player paused" id="playerBody">
+      <div class="lcd">
+        <div class="now" id="now">Clica no ▶ pra soltar o som</div>
+        <div class="trk"><span id="trk">Trap · Rap · Funk — aquecimento da pista — BROOKLYN Tapejara</span></div>
+        <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="meta"><span id="bpm">140 BPM</span><span>8-bit · ao vivo</span><span id="tnum">01/04</span></div>
+      </div>
+      <div class="pctl">
+        <button id="prev" aria-label="Faixa anterior">⏮</button>
+        <button id="play" aria-label="Tocar">▶</button>
+        <button id="next" aria-label="Próxima faixa">⏭</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Games -->
+  <section class="win" id="w-games" data-icon="i-games" data-title="C:\BROOKLYN\Games" hidden style="width:min(440px,calc(100vw - 40px))">
+    <div class="menubar"><span><u>A</u>rquivo</span><span><u>E</u>xibir</span><span>A<u>j</u>uda</span></div>
+    <div class="wbody">
+      <div class="gfolder">
+        <button class="icon" data-open="beatmaker"><svg><use href="#i-pads"/></svg><span>BeatMaker.exe</span></button>
+        <button class="icon" data-open="cobrinha"><svg><use href="#i-snake"/></svg><span>Cobrinha do Rolê.exe</span></button>
+        <button class="icon" data-open="flash"><svg><use href="#i-flash"/></svg><span>Segura o Flash.exe</span></button>
+      </div>
+    </div>
+    <div class="status"><span>3 objetos</span><span>Games</span></div>
+  </section>
+
+  <!-- Beat Maker -->
+  <section class="win" id="w-beatmaker" data-icon="i-pads" data-title="BROOKLYN BeatMaker" hidden style="width:min(760px,calc(100vw - 40px))">
+    <div class="menubar"><span><u>A</u>rquivo</span><span><u>P</u>adrão</span><span>A<u>j</u>uda</span></div>
+    <div class="wbody bm">
+      <div class="bm-bar">
+        <button class="btn sm" id="bmPlay">▶ Tocar</button>
+        <label class="bm-bpm" for="bmBpm">BPM <input type="range" id="bmBpm" min="70" max="170" value="140"><output id="bmBpmOut">140</output></label>
+        <select id="bmPreset" aria-label="Carregar um beat pronto">
+          <option value="">Beats prontos…</option>
+          <option value="trap">Trap BROOKLYN</option>
+          <option value="funk">Funk</option>
+          <option value="rap">Rap boom bap</option>
+        </select>
+        <button class="bm-tool" id="bmRandom">Aleatório</button>
+        <button class="bm-tool" id="bmClear">Limpar</button>
+      </div>
+      <div class="bm-tabs" role="tablist" id="bmTabs"></div>
+      <div class="bm-wrap"><div class="bm-grid" id="bmGrid"></div></div>
+      <p class="small" style="margin:0">Clica nos quadrados pra ligar as batidas. Clica no nome do instrumento pra ouvir o som dele.</p>
+    </div>
+    <div class="status"><span id="bmStatus">Parado</span><span>16 passos</span></div>
+  </section>
+
+  <!-- Cobrinha do Rolê -->
+  <section class="win" id="w-cobrinha" data-icon="i-snake" data-title="Cobrinha do Rolê" hidden style="width:min(420px,calc(100vw - 40px))">
+    <div class="wbody game">
+      <div class="g-hud"><span>Galera <b id="snScore">0</b></span><span>Recorde <b id="snBest">0</b></span></div>
+      <div class="g-stage" id="snStage">
+        <canvas id="snCanvas" width="360" height="360"></canvas>
+        <div class="g-over" id="snOver">
+          <h3 class="display d3" id="snTitle">Cobrinha do Rolê</h3>
+          <p id="snMsg">Junta a galera pelo caminho até a pista. Não bate na parede nem em você.</p>
+          <button class="btn" id="snStart">Jogar</button>
+          <p class="small">Setas ou W A S D</p>
+        </div>
+      </div>
+      <div class="dpad"><button class="u" data-dir="0,-1" aria-label="Cima">▲</button><button class="l" data-dir="-1,0" aria-label="Esquerda">◀</button><button class="d" data-dir="0,1" aria-label="Baixo">▼</button><button class="r" data-dir="1,0" aria-label="Direita">▶</button></div>
+    </div>
+    <div class="status"><span id="snStatus">Pronto</span><span>Velocidade <b id="snSpeed">1</b></span></div>
+  </section>
+
+  <!-- Segura o Flash -->
+  <section class="win" id="w-flash" data-icon="i-flash" data-title="Segura o Flash" hidden style="width:min(600px,calc(100vw - 40px))">
+    <div class="wbody game">
+      <div class="g-hud"><span>Pontos <b id="flScore">0</b></span><span>Combo <b id="flCombo">0</b></span><span>Recorde <b id="flBest">0</b></span></div>
+      <div class="g-stage" id="flStage">
+        <canvas id="flCanvas" width="560" height="200"></canvas>
+        <div class="g-flash" id="flFlash"></div>
+        <div class="g-over" id="flOver">
+          <h3 class="display d3" id="flTitle">Segura o Flash</h3>
+          <p id="flMsg">Bate o flash bem na hora que o OO chega no quadrado. Quanto mais no tempo do grave, mais pontos.</p>
+          <button class="btn" id="flStart">Jogar</button>
+          <p class="small">Espaço, clique ou o botão FLASH</p>
+        </div>
+      </div>
+      <button class="btn flashbtn" id="flBtn">Flash</button>
+    </div>
+    <div class="status"><span id="flStatus">Pronto</span><span>120 BPM</span></div>
+  </section>
+
+  <!-- Redes -->
+  <section class="win" id="w-redes" data-icon="i-net" data-title="Redes" hidden style="width:min(400px,calc(100vw - 40px))">
+    <div class="wbody">
+      <div class="socials">
+        <a class="social" href="https://www.instagram.com/brooklyntapejara/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/></svg><span><b>Instagram</b><small>@brooklyntapejara · novidades e fotos da pista</small></span></a>
+        <a class="social" href="https://chat.whatsapp.com/CCnj8kfAxw033kWmRj0vZp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.1-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg><span><b>WhatsApp</b><small>Grupo de espera · as novidades saem primeiro lá</small></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lixeira -->
+  <section class="win" id="w-lixeira" data-icon="i-trash" data-title="Lixeira" hidden style="width:min(420px,calc(100vw - 40px))">
+    <div class="menubar"><span><u>A</u>rquivo</span><span><u>E</u>ditar</span></div>
+    <div class="wbody">
+      <div class="trash">
+        <div><svg><use href="#i-note"/></svg><s>Pegar estrada pra achar um rolê bom.txt</s></div>
+        <div><svg><use href="#i-cd"/></svg><s>A mesma playlist de sempre.mp3</s></div>
+        <div><svg><use href="#i-folder"/></svg><s>Sábado em casa sem nada pra fazer</s></div>
+        <div><svg><use href="#i-note"/></svg><s>Flyer genérico de festa.jpg</s></div>
+      </div>
+    </div>
+    <div class="status"><span>4 objetos que não voltam mais</span></div>
+  </section>
+</main>
+
+<!-- Caixa de instalação -->
+<div class="setup" id="setup">
+  <section class="win active" style="position:relative" aria-live="polite">
+    <header class="tb"><svg><use href="#i-pc"/></svg><span class="ttl">Instalando BROOKLYN</span></header>
+    <div class="wbody">
+      <div class="msg"><img src="logo-symbol-blue.png" alt=""><span>Aguarde enquanto o sistema configura <b>BROOKLYN — Trap, Rap &amp; Funk Edition</b> no seu computador.</span></div>
+      <div class="step" id="step">Reunindo informações necessárias…</div>
+      <div class="prog"><i id="bar"></i></div>
+      <div class="row" style="justify-content:flex-end"><button class="btn sm sec" id="skip">Pular</button></div>
+      <p class="small" style="margin:0">Liga o som do computador.</p>
+      <div class="copy">© 2026 BROOKLYN. Tapejara, RS. Este programa é protegido pelas leis da pista e por quem vai contigo.</div>
+    </div>
+  </section>
+</div>
+
+<!-- Menu iniciar -->
+<div class="startmenu" id="startmenu" hidden>
+  <div class="band"><span>BROOKLYN</span></div>
+  <ul>
+    <li><button data-open="bemvindo"><svg><use href="#i-pc"/></svg>Meu Rolê</button></li>
+    <li><button data-open="grupo"><svg><use href="#i-chat"/></svg>Messenger</button></li>
+    <li><button data-open="fundadores"><svg><use href="#i-folder"/></svg>Fundadores</button></li>
+    <li><button data-open="manifesto"><svg><use href="#i-note"/></svg>Manifesto</button></li>
+    <li><button data-open="games"><svg><use href="#i-games"/></svg>Games</button></li>
+    <li><button data-open="redes"><svg><use href="#i-net"/></svg>Redes</button></li>
+    <hr>
+    <li><button id="shutdown"><svg><use href="#i-power"/></svg>Desligar…</button></li>
+  </ul>
+</div>
+
+<div class="off" id="off" hidden>
+  <div><h2 class="display">Agora é seguro<br>ir pro rolê.</h2><p>Toque pra ligar de novo.</p></div>
+</div>
+
+<footer class="taskbar">
+  <button class="start" id="start" aria-expanded="false" aria-controls="startmenu"><img src="logo-symbol-white.png" alt="">Iniciar</button>
+  <div class="tasks" id="tasks"></div>
+  <div class="tray"><button id="mute" aria-pressed="false" aria-label="Som: tocar ou pausar o beat"><svg class="vol" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 6h3l4-3v10L5 10H2z"/><path class="wave" d="M11 5c1.5 1.5 1.5 4.5 0 6" stroke="currentColor" fill="none" stroke-width="1.5"/></svg></button><span>PT</span><time id="clock">--:--</time></div>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
