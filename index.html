@@ -28,6 +28,9 @@
   --task-h:44px;
 }
 html,body{height:100%}
+/* toque: sem zoom de duplo toque e sem atraso no clique */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,a,input,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{background:var(--blue);color:var(--white);font-family:var(--font-body);overflow:hidden;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 button{font:inherit;color:inherit}
@@ -212,7 +215,7 @@ a{color:inherit}
 .g-flash{position:absolute;inset:0;background:var(--white);opacity:0;pointer-events:none}
 .g-flash.on{animation:camflash 260ms ease-out}
 @keyframes camflash{0%{opacity:.95}100%{opacity:0}}
-.dpad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,44px);gap:4px;justify-content:center}
+.dpad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,60px);gap:6px;justify-content:center}
 .dpad button{border:0;background:var(--n200);color:var(--black);box-shadow:var(--bevel-out);font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .dpad button:active{box-shadow:var(--bevel-in)}
 .dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
@@ -277,6 +280,16 @@ a{color:inherit}
   .task{flex-basis:44px}.task .lbl{display:none}
   .wall .stamp{display:none}
   .wall .sym{width:140vw;top:62%}
+  /* no celular: janela abaixo da barra do app/navegador e botões do tamanho do dedo */
+  .win{top:calc(64px + env(safe-area-inset-top,0px))!important;max-height:calc(100% - 72px - env(safe-area-inset-top,0px))}
+  .tb{padding:6px 6px 6px 10px;touch-action:manipulation}
+  .ctl button{touch-action:manipulation}
+  .ctl{gap:6px}
+  .ctl button{width:44px;height:38px;font-size:20px}
+  .wbody{padding:14px}
+  .bm-grid{grid-template-columns:76px repeat(16,32px);min-width:0;width:max-content}
+  .bm-cell{min-height:32px}
+  .bm-bar .btn{flex:1 1 100%}
 }
 @media (prefers-reduced-motion:reduce){
   .lcd .trk span{animation:none;padding-left:0}
@@ -463,7 +476,7 @@ a{color:inherit}
           <h3 class="display d3" id="snTitle">Cobrinha do Rolê</h3>
           <p id="snMsg">Junta a galera pelo caminho até a pista. Não bate na parede nem em você.</p>
           <button class="btn" id="snStart">Jogar</button>
-          <p class="small">Setas ou W A S D</p>
+          <p class="small" id="snHint">Setas ou W A S D</p>
         </div>
       </div>
       <div class="dpad"><button class="u" data-dir="0,-1" aria-label="Cima">▲</button><button class="l" data-dir="-1,0" aria-label="Esquerda">◀</button><button class="d" data-dir="0,1" aria-label="Baixo">▼</button><button class="r" data-dir="1,0" aria-label="Direita">▶</button></div>

@@ -223,10 +223,11 @@
   /* o navegador só libera som depois de um clique: o primeiro clique em qualquer lugar solta o beat */
   const firstGesture = e => {
     if (e.target.closest('#play,#mute,#shutdown,#skip,#setup,#w-beatmaker,#w-games,#w-cobrinha,#w-flash')) return;
-    document.removeEventListener('pointerdown', firstGesture, true);
+    document.removeEventListener('click', firstGesture, true);
     if (!userPaused) play();
   };
-  document.addEventListener('pointerdown', firstGesture, true);
+  /* "click" e não "pointerdown": no iPhone só o clique libera o som */
+  document.addEventListener('click', firstGesture, true);
   document.addEventListener('visibilitychange', () => { if (document.hidden && A.ctx) A.ctx.suspend(); else if (A.ctx && A.on) A.ctx.resume(); });
   syncUI();
   $('#now').textContent = 'Clica em qualquer lugar pra soltar o som';
@@ -376,6 +377,8 @@
   /* ---------- Cobrinha do Rolê ---------- */
   const SN = { N: 18, c: 20, snake: [], dir: { x: 1, y: 0 }, nd: { x: 1, y: 0 }, food: null, score: 0, alive: false, timer: null, ms: 150 };
   const snCtx = $('#snCanvas').getContext('2d');
+  const SN_BASE = coarse ? 210 : 150;  /* no celular começa mais devagar */
+  if (coarse) $('#snHint').textContent = 'Usa as setas embaixo ou arrasta o dedo na tela';
   $('#snBest').textContent = getBest('brooklyn-snake');
   function snPlace(){
     let f;
@@ -411,7 +414,7 @@
     initAudio(); if (A.ctx) A.ctx.resume();
     quietOthers();
     SN.snake = [{ x: 8, y: 9 }, { x: 7, y: 9 }, { x: 6, y: 9 }];
-    SN.dir = { x: 1, y: 0 }; SN.nd = SN.dir; SN.score = 0; SN.ms = 150; SN.alive = true;
+    SN.dir = { x: 1, y: 0 }; SN.nd = SN.dir; SN.q = []; SN.score = 0; SN.ms = SN_BASE; SN.alive = true;
     snPlace(); $('#snScore').textContent = 0; $('#snSpeed').textContent = 1;
     $('#snOver').hidden = true; $('#snStatus').textContent = 'Jogando';
     clearInterval(SN.timer); SN.timer = setInterval(snStep, SN.ms);
@@ -430,7 +433,7 @@
   }
   function snStep(){
     if ($('#w-cobrinha').hidden) return snEnd(true);
-    SN.dir = SN.nd;
+    if (SN.q.length) SN.dir = SN.q.shift();
     const h = { x: SN.snake[0].x + SN.dir.x, y: SN.snake[0].y + SN.dir.y };
     const eat = SN.food && h.x === SN.food.x && h.y === SN.food.y;
     const body = eat ? SN.snake : SN.snake.slice(0, -1);
@@ -438,17 +441,19 @@
     SN.snake.unshift(h);
     if (eat) {
       SN.score++; $('#snScore').textContent = SN.score; pop(); snPlace();
-      if (SN.score % 3 === 0 && SN.ms > 70) {
-        SN.ms -= 12; clearInterval(SN.timer); SN.timer = setInterval(snStep, SN.ms);
-        $('#snSpeed').textContent = Math.round((150 - SN.ms) / 12) + 1;
+      if (SN.score % 3 === 0 && SN.ms > (coarse ? 100 : 70)) {
+        SN.ms -= coarse ? 10 : 12; clearInterval(SN.timer); SN.timer = setInterval(snStep, SN.ms);
+        $('#snSpeed').textContent = Math.round((SN_BASE - SN.ms) / (coarse ? 10 : 12)) + 1;
       }
     } else SN.snake.pop();
     snDraw();
   }
   function snTurn(x, y){
     if (!SN.alive) return;
-    if (x === -SN.dir.x && y === -SN.dir.y) return;
-    SN.nd = { x, y };
+    /* fila de até 2 curvas, pra toque rápido não se perder */
+    const last = SN.q.length ? SN.q[SN.q.length - 1] : SN.dir;
+    if ((x === -last.x && y === -last.y) || (x === last.x && y === last.y) || SN.q.length >= 2) return;
+    SN.q.push({ x, y });
   }
   $('#snStart').onclick = snStart;
   $$('.dpad button').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); const [x, y] = b.dataset.dir.split(',').map(Number); snTurn(x, y); }));
@@ -502,16 +507,19 @@
   function flJudge(text){ FL.judge = { text, t: A.ctx.currentTime }; }
   function flHit(){
     if (!FL.on) return;
-    const now = A.ctx.currentTime;
-    shutter(now + 0.005);
+    const t = A.ctx.currentTime;
+    shutter(t + 0.005);
+    /* desconta o atraso do áudio/tela, maior no celular */
+    const now = t - (A.ctx.outputLatency || 0) - (A.ctx.baseLatency || 0) - (coarse ? 0.03 : 0);
+    const W1 = coarse ? 0.075 : 0.055, W2 = coarse ? 0.14 : 0.1, W3 = coarse ? 0.2 : 0.15;
     const f = $('#flFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     let best = null, bd = 1;
     FL.notes.forEach(n => { if (!n.done) { const d = Math.abs(n.t - now); if (d < bd) { bd = d; best = n; } } });
-    if (!best || bd > 0.15) { FL.combo = 0; flJudge('Cedo demais'); flHud(); return; }
+    if (!best || bd > W3) { FL.combo = 0; flJudge('Cedo demais'); flHud(); return; }
     best.done = true; FL.combo++; FL.maxCombo = Math.max(FL.maxCombo, FL.combo);
     const mult = 1 + Math.floor(FL.combo / 10);
-    if (bd <= 0.055) { FL.perf++; FL.score += 100 * mult; flJudge('Perfeito'); }
-    else if (bd <= 0.1) { FL.good++; FL.score += 50 * mult; flJudge('Boa'); }
+    if (bd <= W1) { FL.perf++; FL.score += 100 * mult; flJudge('Perfeito'); }
+    else if (bd <= W2) { FL.good++; FL.score += 50 * mult; flJudge('Boa'); }
     else { FL.near++; FL.score += 20 * mult; flJudge('Quase'); }
     flHud();
   }
@@ -553,7 +561,7 @@
     /* notas */
     FL.notes.forEach(n => {
       if (n.done) return;
-      if (now - n.t > 0.15) { n.done = true; FL.miss++; FL.combo = 0; flJudge('Perdeu'); flHud(); return; }
+      if (now - n.t > (coarse ? 0.26 : 0.18)) { n.done = true; FL.miss++; FL.combo = 0; flJudge('Perdeu'); flHud(); return; }
       const x = HIT + (n.t - now) * pps;
       if (x > W + 40) return;
       drawOO(g, x, mid, 16, '#0003FF');
@@ -590,8 +598,9 @@
     [200, 300, 420].forEach(x => drawOO(g, x, 104, 16, '#0003FF'));
   })();
 
-  /* teclado dos jogos */
+  /* teclado dos jogos (e Esc fecha a janela da frente) */
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { const w = $('#desktop .win.active:not([hidden])'); if (w) { close(w); return; } }
     if (isActive('cobrinha') && SN.alive) {
       const k = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0] }[e.key];
       if (k) { e.preventDefault(); snTurn(k[0], k[1]); }
@@ -644,7 +653,7 @@
     revealMsgs();
     /* o beat de fundo entra depois da chamada */
     setTimeout(() => {
-      if (!userPaused && !BM.on) { document.removeEventListener('pointerdown', firstGesture, true); play(); }
+      if (!userPaused && !BM.on) { document.removeEventListener('click', firstGesture, true); play(); }
     }, 5200);
   };
   const iv = setInterval(() => {
