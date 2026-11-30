@@ -2,8 +2,32 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const small = () => matchMedia('(max-width:720px)').matches;
-  const coarse = matchMedia('(pointer:coarse)').matches;
+  const coarse = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0;
   let z = 20, cascade = 0;
+
+  /* ---------- toque direto: no celular o botão age quando o dedo sobe,
+     sem esperar o "click" do navegador (que o iPhone às vezes cancela) ---------- */
+  let lastPointer = 'mouse', tapStart = null, synth = false, suppress = { el: null, until: 0 };
+  document.addEventListener('pointerdown', e => {
+    lastPointer = e.pointerType || 'mouse';
+    tapStart = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY, t: performance.now(), el: e.target };
+  }, true);
+  document.addEventListener('pointerup', e => {
+    if (!tapStart || e.pointerType === 'mouse') return;
+    const s = tapStart; tapStart = null;
+    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12 || performance.now() - s.t > 800) return;
+    /* links (WhatsApp, Instagram) ficam com o clique normal do navegador */
+    const el = s.el.closest && s.el.closest('button, a[href], [data-open], select, input, label');
+    if (!el || el.disabled || el.closest('.dpad, #flBtn') || el.matches('a, select, input, label')) return;
+    synth = true; el.click(); synth = false;
+    suppress = { el, until: performance.now() + 700 };
+  }, true);
+  document.addEventListener('pointercancel', () => { tapStart = null; }, true);
+  /* engole o "click" nativo que vem logo depois, pra não acionar duas vezes */
+  document.addEventListener('click', e => {
+    if (synth || performance.now() > suppress.until || !suppress.el) return;
+    if (suppress.el === e.target || suppress.el.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); suppress.until = 0; }
+  }, true);
 
   /* monta a barra de título de cada janela */
   $$('#desktop .win').forEach(w => {
@@ -19,7 +43,7 @@
     tb.querySelector('.mx').onclick = e => { e.stopPropagation(); w.classList.toggle('max'); };
     tb.querySelector('.x').onclick = e => { e.stopPropagation(); close(w); };
     tb.addEventListener('dblclick', e => { if (!e.target.closest('.ctl') && !small()) w.classList.toggle('max'); });
-    w.addEventListener('pointerdown', () => focus(w));
+    w.addEventListener('pointerdown', () => { if (!w.classList.contains('active')) focus(w); });
     drag(w, tb);
   });
 
@@ -50,10 +74,19 @@
   function close(w){ w.hidden = true; w.classList.remove('max','active'); renderTasks(); }
   function minimize(w){ w.hidden = true; w.dataset.min = '1'; w.classList.remove('active'); renderTasks(); }
 
+  let taskKey = '';
   function renderTasks(){
     const t = $('#tasks');
+    const list = $$('#desktop .win').filter(w => !w.hidden || w.dataset.min === '1');
+    const key = list.map(w => w.id).join(',');
+    /* se a lista de janelas não mudou, só troca o destaque (sem recriar botões no meio do toque) */
+    if (key === taskKey) {
+      [...t.children].forEach((b, i) => b.classList.toggle('on', list[i].classList.contains('active') && !list[i].hidden));
+      return;
+    }
+    taskKey = key;
     t.innerHTML = '';
-    $$('#desktop .win').filter(w => !w.hidden || w.dataset.min === '1').forEach(w => {
+    list.forEach(w => {
       const b = document.createElement('button');
       b.className = 'task' + (w.classList.contains('active') && !w.hidden ? ' on' : '');
       b.innerHTML = `<svg><use href="#${w.dataset.icon}"/></svg><span class="lbl"></span>`;
@@ -91,7 +124,7 @@
   $$('.icon').forEach(ic => {
     ic.addEventListener('click', () => {
       $$('.icon').forEach(x => x.classList.toggle('sel', x === ic));
-      if (coarse || small()) open(ic.dataset.open);
+      if (coarse || small() || lastPointer !== 'mouse') open(ic.dataset.open);
     });
     ic.addEventListener('dblclick', () => open(ic.dataset.open));
     ic.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); open(ic.dataset.open); } });
